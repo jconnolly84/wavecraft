@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WaveCraft: record and edit sound in your browser</title>
+  <meta name="description" content="WaveCraft is a free audio recorder and editor that runs in your browser. Record voice-overs, podcasts and radio adverts, edit them on a timeline, add effects and export MP3.">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <meta name="theme-color" content="#0d1117">
+</head>
+<body>
+  <header id="topbar">
+    <div id="brand"><img src="./favicon.svg" alt="" width="30" height="30"><span>WaveCraft</span></div>
+    <input id="title" aria-label="Project name" value="My audio" maxlength="80" title="The name of your project (used for the file names)">
+    <div class="tb-group">
+      <button type="button" id="btn-new" title="Start a new project or open a saved one">New / open</button>
+      <button type="button" id="btn-import" title="Add a sound, music or the sound from a video (MP3, WAV, M4A, OGG, MP4)">Import</button>
+      <button type="button" id="btn-save" title="Download your project (.wavecraft) to carry on later (Ctrl+S)">Save project</button>
+      <button type="button" id="btn-export" class="primary" title="Download the finished sound as an MP3">Export MP3</button>
+      <details id="more-exports" class="menu">
+        <summary title="Other ways to export">Other exports</summary>
+        <div class="menu-list" role="menu">
+          <button type="button" data-export="wav" role="menuitem">WAV (best quality)</button>
+          <button type="button" data-export="mp3-sel" role="menuitem">MP3 of the selection only</button>
+          <button type="button" data-export="wav-sel" role="menuitem">WAV of the selection only</button>
+        </div>
+      </details>
+    </div>
+    <span id="status" aria-live="polite"></span>
+    <div class="tb-group right">
+      <button type="button" id="btn-undo" class="icon-btn" title="Undo (Ctrl+Z)" aria-label="Undo"></button>
+      <button type="button" id="btn-redo" class="icon-btn" title="Redo (Ctrl+Y)" aria-label="Redo"></button>
+      <button type="button" id="btn-help" title="How to use WaveCraft">Help</button>
+      <button type="button" id="btn-recovery" title="Your recovery copy in this browser">Recovery</button>
+      <button type="button" id="btn-full" title="Full screen">Full screen</button>
+    </div>
+  </header>
+
+  <section id="transport" aria-label="Play, record and edit">
+    <div class="tgroup play">
+      <button type="button" id="t-start" class="tbtn" title="Go to the start (Home)" aria-label="Go to the start"></button>
+      <button type="button" id="t-play" class="tbtn big" title="Play / pause (Space)" aria-label="Play"></button>
+      <button type="button" id="t-stop" class="tbtn" title="Stop" aria-label="Stop"></button>
+      <button type="button" id="t-rec" class="tbtn rec" title="Record (R). Records on the selected track at the cursor, or on a new track" aria-label="Record"></button>
+      <button type="button" id="t-end" class="tbtn" title="Go to the end (End)" aria-label="Go to the end"></button>
+      <button type="button" id="t-loop" class="tbtn" title="Loop the selection (L)" aria-label="Loop" aria-pressed="false"></button>
+    </div>
+    <div id="clock-box">
+      <div id="clock" aria-label="Play position">0:00.000</div>
+      <div id="clock-sub"></div>
+    </div>
+    <div class="tgroup edit" aria-label="Edit">
+      <button type="button" data-cmd="cut" class="ebtn" title="Cut the selection (Ctrl+X). The gap closes up."></button>
+      <button type="button" data-cmd="copy" class="ebtn" title="Copy the selection (Ctrl+C)"></button>
+      <button type="button" data-cmd="paste" class="ebtn" title="Paste at the cursor (Ctrl+V). Later sound moves along to make room."></button>
+      <button type="button" data-cmd="delete" class="ebtn" title="Delete the selection (Delete). The gap closes up."></button>
+      <button type="button" data-cmd="silence" class="ebtn" title="Make the selection silent (Ctrl+L). Leaves a gap."></button>
+      <button type="button" data-cmd="trim" class="ebtn" title="Keep only the selection (Ctrl+T)"></button>
+      <button type="button" data-cmd="split" class="ebtn" title="Split clips at the cursor (Ctrl+I)"></button>
+      <button type="button" data-cmd="dup" class="ebtn" title="Copy the selection onto a new track (Ctrl+D)"></button>
+    </div>
+    <div class="tgroup zoom" aria-label="Zoom">
+      <button type="button" data-zoom="in" class="ebtn" title="Zoom in (Ctrl+1, or Ctrl + mouse wheel)"></button>
+      <button type="button" data-zoom="out" class="ebtn" title="Zoom out (Ctrl+3)"></button>
+      <button type="button" data-zoom="sel" class="ebtn" title="Zoom to the selection (Ctrl+E)"></button>
+      <button type="button" data-zoom="fit" class="ebtn" title="Fit the whole project (Ctrl+F)"></button>
+      <button type="button" id="t-snap" class="ebtn" title="Snap to clip edges and the cursor" aria-pressed="true"></button>
+    </div>
+    <div id="meter-box" title="Volume level. Keep the loudest parts in the green or yellow, not the red.">
+      <span id="meter-label">Output</span>
+      <canvas id="meter" width="200" height="18" aria-hidden="true"></canvas>
+    </div>
+  </section>
+
+  <main id="main">
+    <div id="timeline" aria-label="Tracks"></div>
+    <aside id="side" aria-label="Effects and settings">
+      <div id="side-tabs" role="tablist"></div>
+      <div id="side-body"></div>
+    </aside>
+  </main>
+
+  <footer id="statusbar">
+    <span id="sel-info"></span>
+    <span id="tip">Tip: drag across a waveform to select it, then choose an edit or an effect.</span>
+    <span id="rate"></span>
+  </footer>
+
+  <div id="busy" hidden><div class="busy-card"><div class="spinner"></div><div id="busy-msg">Working…</div><div class="bar"><i id="busy-bar"></i></div></div></div>
+  <div id="countdown" hidden></div>
+  <dialog id="dlg"></dialog>
+  <div id="toasts" aria-live="polite"></div>
+  <input type="file" id="file-audio" accept="audio/*,video/mp4,video/webm,.mp3,.wav,.m4a,.ogg,.oga,.flac,.aac,.webm,.mp4,.mov" multiple hidden>
+  <input type="file" id="file-project" accept=".wavecraft,.zip" hidden>
+  <script type="module" src="./src/main.ts"></script>
+</body>
+</html>
