@@ -251,3 +251,13 @@ dialog.help li { margin: 3px 0; }
   #main { grid-template-rows: 60vh 340px; }
   #meter-box { display: none; }
 }
+
+/* Tutorials drop-down (public/tutorials-menu.js + public/tutorials.json) */
+#tutorial-videos > summary { color: #fde68a; font-weight: 600; }
+#tutorial-videos .tut-panel { left: auto; right: 0; width: 340px; display: block; padding: 10px 12px; }
+#tutorial-videos .tut-panel p { margin: 0 0 8px; color: var(--muted); font-size: 13px; }
+#tutorial-videos ul { list-style: none; margin: 0; padding: 0; }
+#tutorial-videos li a { display: block; padding: 7px 6px; border-bottom: 1px solid var(--line); text-decoration: none; color: #e6edf3; border-radius: 6px; }
+#tutorial-videos li a:hover, #tutorial-videos li a:focus-visible { background: #263042; }
+#tutorial-videos small { color: var(--muted); }
+#tutorial-videos .tut-all a { font-weight: 600; border-bottom: 0; color: var(--accent); }

@@ -7,6 +7,7 @@
   <meta name="description" content="WaveCraft is a free audio recorder and editor that runs in your browser. Record voice-overs, podcasts and radio adverts, edit them on a timeline, add effects and export MP3.">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="./manifest.webmanifest">
+  <script src="./tutorials-menu.js" defer></script>
   <meta name="theme-color" content="#0d1117">
 </head>
 <body>
@@ -31,6 +32,14 @@
     <div class="tb-group right">
       <button type="button" id="btn-undo" class="icon-btn" title="Undo (Ctrl+Z)" aria-label="Undo"></button>
       <button type="button" id="btn-redo" class="icon-btn" title="Redo (Ctrl+Y)" aria-label="Redo"></button>
+      <details id="tutorial-videos" class="menu">
+        <summary title="Video guides for each step">Tutorials</summary>
+        <div class="menu-list tut-panel">
+          <p>Video guides open in a new tab, so you can watch, pause and do each step here.</p>
+          <p role="status" aria-live="polite">Loading tutorials…</p>
+          <ul></ul>
+        </div>
+      </details>
       <button type="button" id="btn-help" title="How to use WaveCraft">Help</button>
       <button type="button" id="btn-recovery" title="Your recovery copy in this browser">Recovery</button>
       <button type="button" id="btn-full" title="Full screen">Full screen</button>
